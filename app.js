@@ -288,15 +288,17 @@
 
     satellites = [];
     cores.filter((c) => !c.secret).forEach((core) => {
-      for (let i = 0; i < 10; i++) {
+      const count = 12;
+      for (let i = 0; i < count; i++) {
         satellites.push({
           parent: core.id,
-          ang: (Math.PI * 2 * i) / 10 + Math.random() * 0.3,
-          dist: core.r * (0.38 + Math.random() * 0.78),
-          speed: 0.00016 + Math.random() * 0.00026,
-          size: 2 + Math.random() * 3.2,
+          ang: (Math.PI * 2 * i) / count + Math.random() * 0.28,
+          dist: core.r * (0.32 + Math.random() * 0.88),
+          speed: 0.00014 + Math.random() * 0.00028,
+          size: 1.8 + Math.random() * 3.6,
           color: core.color,
           pulse: Math.random() * Math.PI * 2,
+          ring: Math.random() > 0.35,
         });
       }
     });
@@ -305,12 +307,43 @@
     const mains = cores.filter((c) => !c.secret);
     mains.forEach((a, i) => {
       mains.slice(i + 1).forEach((b) => {
-        filaments.push({ a, b, alpha: 0.12, pulse: Math.random() * Math.PI * 2, kind: "core" });
+        filaments.push({ a, b, alpha: 0.11, pulse: Math.random() * Math.PI * 2, kind: "core" });
       });
     });
+
+    // Core → satellite spokes
     satellites.forEach((sat) => {
       const parent = cores.find((c) => c.id === sat.parent);
-      filaments.push({ a: parent, b: sat, alpha: 0.26, pulse: Math.random() * Math.PI * 2, kind: "sat" });
+      filaments.push({ a: parent, b: sat, alpha: 0.24, pulse: Math.random() * Math.PI * 2, kind: "sat" });
+    });
+
+    // Satellite ↔ satellite mesh inside each cluster (the "web" from the photo)
+    const byParent = {};
+    satellites.forEach((sat, idx) => {
+      if (!byParent[sat.parent]) byParent[sat.parent] = [];
+      byParent[sat.parent].push({ sat, idx });
+    });
+    Object.values(byParent).forEach((group) => {
+      for (let i = 0; i < group.length; i++) {
+        for (let j = i + 1; j < group.length; j++) {
+          const sa = group[i].sat;
+          const sb = group[j].sat;
+          // Angular / distance proximity — denser local web, not every pair
+          let dang = Math.abs(sa.ang - sb.ang);
+          dang = Math.min(dang, Math.PI * 2 - dang);
+          const dDist = Math.abs(sa.dist - sb.dist);
+          if (dang < 1.15 || (dang < 1.8 && dDist < sa.dist * 0.45)) {
+            filaments.push({
+              a: sa,
+              b: sb,
+              alpha: 0.2 + Math.random() * 0.1,
+              pulse: Math.random() * Math.PI * 2,
+              kind: "mesh",
+              parent: sa.parent,
+            });
+          }
+        }
+      }
     });
 
     astronauts = [
@@ -860,18 +893,36 @@
     satellites.forEach((s) => { s.ang += s.speed; });
 
     filaments.forEach((line) => {
-      const a = line.a;
-      const b = line.kind === "sat" ? satPos(line.b) : line.b;
-      const lit = line.a.id === active || (line.b.id && line.b.id === active) || (line.b.parent && line.b.parent === active);
+      let a; let b; let litParent;
+      if (line.kind === "mesh") {
+        a = satPos(line.a);
+        b = satPos(line.b);
+        litParent = line.parent;
+      } else if (line.kind === "sat") {
+        a = line.a;
+        b = satPos(line.b);
+        litParent = line.a.id;
+      } else {
+        a = line.a;
+        b = line.b;
+        litParent = line.a.id;
+      }
+      const lit = litParent === active || (line.b && line.b.id === active) || (line.a && line.a.id === active);
       const pulse = (Math.sin(t * (exploreMode ? 0.012 : 0.0035) + line.pulse) + 1) * 0.5;
-      ctx.lineWidth = lit ? 1.1 : 0.7;
-      ctx.strokeStyle = lit
-        ? `rgba(230,236,246,${(0.28 + pulse * 0.1) * intro})`
-        : `rgba(118,128,148,${(line.alpha + pulse * 0.05) * intro})`;
-      const mx1 = a.x + (b.x - a.x) * 0.3 + Math.sin(t * 0.0014 + line.pulse) * 28;
-      const my1 = a.y + (b.y - a.y) * 0.3 + Math.cos(t * 0.001 + line.pulse) * 28;
-      const mx2 = a.x + (b.x - a.x) * 0.7 - Math.cos(t * 0.0011 + line.pulse) * 28;
-      const my2 = a.y + (b.y - a.y) * 0.7 - Math.sin(t * 0.0016 + line.pulse) * 28;
+      const bend = line.kind === "mesh" ? 18 : 28;
+      ctx.lineWidth = lit ? (line.kind === "mesh" ? 0.85 : 1.1) : (line.kind === "mesh" ? 0.55 : 0.7);
+      if (lit) {
+        ctx.strokeStyle = `rgba(230,236,246,${(0.22 + pulse * 0.12) * intro})`;
+      } else if (line.kind === "mesh") {
+        // Tint mesh with cluster color feel — soft cyan-gray arcs like the photo
+        ctx.strokeStyle = `rgba(140, 190, 210, ${(line.alpha + pulse * 0.06) * intro})`;
+      } else {
+        ctx.strokeStyle = `rgba(118,128,148,${(line.alpha + pulse * 0.05) * intro})`;
+      }
+      const mx1 = a.x + (b.x - a.x) * 0.3 + Math.sin(t * 0.0014 + line.pulse) * bend;
+      const my1 = a.y + (b.y - a.y) * 0.3 + Math.cos(t * 0.001 + line.pulse) * bend;
+      const mx2 = a.x + (b.x - a.x) * 0.7 - Math.cos(t * 0.0011 + line.pulse) * bend;
+      const my2 = a.y + (b.y - a.y) * 0.7 - Math.sin(t * 0.0016 + line.pulse) * bend;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.bezierCurveTo(mx1, my1, mx2, my2, b.x, b.y);
@@ -882,12 +933,30 @@
     satellites.forEach((s) => {
       const p = satPos(s);
       const glow = hover?.id === s.parent || active === s.parent;
+      const r = s.size * (0.4 + intro * 0.6);
+
+      // Concentric halo rings around satellites (like the photo)
+      if (s.ring) {
+        const ringPulse = 1 + Math.sin(t * 0.003 + s.pulse) * 0.08;
+        ctx.strokeStyle = hexRgb(s.color, (glow ? 0.42 : 0.22) * intro);
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, (r + 5 + s.size * 0.6) * ringPulse, 0, Math.PI * 2);
+        ctx.stroke();
+        if (s.size > 3) {
+          ctx.strokeStyle = hexRgb(s.color, (glow ? 0.22 : 0.1) * intro);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, (r + 10 + s.size) * ringPulse, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
       ctx.fillStyle = s.color;
       ctx.shadowColor = s.color;
       ctx.shadowBlur = glow ? 16 : 8;
       ctx.globalAlpha = intro;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, s.size * (0.4 + intro * 0.6), 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
@@ -932,13 +1001,19 @@
       ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = hexRgb(n.color, glow ? 0.45 : 0.18);
+      // Concentric orbital rings around the core
+      ctx.strokeStyle = hexRgb(n.color, glow ? 0.5 : 0.28);
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(n.x, n.y, radius + 14 + Math.sin(t * 0.004 + n.pulse) * 3, 0, Math.PI * 2);
+      ctx.arc(n.x, n.y, radius + 10 + Math.sin(t * 0.004 + n.pulse) * 2, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.strokeStyle = hexRgb(n.color, glow ? 0.35 : 0.16);
       ctx.beginPath();
-      ctx.arc(n.x, n.y, radius + 24 + Math.cos(t * 0.002 + n.pulse) * 4, 0, Math.PI * 2);
+      ctx.arc(n.x, n.y, radius + 18 + Math.cos(t * 0.0025 + n.pulse) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = hexRgb(n.color, glow ? 0.22 : 0.1);
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, radius + 28 + Math.sin(t * 0.0018 + n.pulse) * 4, 0, Math.PI * 2);
       ctx.stroke();
       ctx.font = "500 12px JetBrains Mono, monospace";
       ctx.fillStyle = glow ? "rgba(245,247,251,0.92)" : "rgba(226,232,240,0.52)";

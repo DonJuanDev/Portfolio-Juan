@@ -2,6 +2,10 @@
 
 Portfólio interativo de **Juan Pereira** — mapa neural, seções Journey / Skills / Leadership / Projects / Contact, e mini-jogo Explore.
 
+## Link
+
+**https://donjuandev.github.io/Portfolio-Juan/**
+
 ## Rodar local
 
 Abra `index.html` ou sirva a pasta:

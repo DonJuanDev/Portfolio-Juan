@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juan Pereira | Software Architect</title>
+  <meta name="description" content="Juan Pereira — Software Architect. AI systems, automações e produtos em produção. Florianópolis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+  <canvas id="neural-canvas"></canvas>
+  <div class="aura aura-one"></div>
+  <div class="aura aura-two"></div>
+
+  <header class="topbar">
+    <div class="signal-group">
+      <a href="#" class="signal" data-home>
+        <span class="signal__mark"></span>
+        Juan Pereira
+      </a>
+      <div class="signal-socials">
+        <a class="signal-social" href="https://github.com/DonJuanDev" target="_blank" rel="noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+        <a class="signal-social" href="https://www.linkedin.com/in/donjuandev" target="_blank" rel="noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a class="signal-social" href="mailto:juanpereiracanada@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Seções">
+      <button class="nav__item" data-open="journey">Journey</button>
+      <button class="nav__item" data-open="skills">Skills</button>
+      <button class="nav__item" data-open="leadership">Leadership</button>
+      <button class="nav__item" data-open="projects">Projects</button>
+      <button class="nav__item" data-open="contact">Contact</button>
+    </nav>
+
+    <div class="lang-toggle" role="group" aria-label="Idioma">
+      <button class="lang-toggle__item" data-lang="en">EN</button>
+      <button class="lang-toggle__item is-active" data-lang="pt">PT</button>
+    </div>
+  </header>
+
+  <section class="experience" id="experience">
+    <div class="identity" id="identity">
+      <div class="identity__inner">
+        <div class="identity__photo">
+          <img src="juan.jpg" alt="Juan Pereira" />
+        </div>
+        <p class="identity__eyebrow" data-i18n="kicker">Software Architect | AI SYSTEMS | Automation</p>
+        <h1>Juan Pereira</h1>
+        <p class="identity__copy" data-i18n="lead">Arquiteto de software que constrói produtos digitais, automações e sistemas que as pessoas realmente usam.</p>
+        <div class="identity__stats">
+          <div class="istat"><strong>4+</strong><span data-i18n="stat1">anos enviando software</span></div>
+          <div class="istat"><strong>10+</strong><span data-i18n="stat2">produtos no ar</span></div>
+          <div class="istat"><strong>3</strong><span data-i18n="stat3">empresas agora</span></div>
+        </div>
+        <div class="identity__languages">
+          <span class="lang-badge">Português<small data-i18n="lang_pt">Nativo</small></span>
+          <span class="lang-badge">English<small data-i18n="lang_en">Fluente</small></span>
+          <span class="lang-badge">Español<small data-i18n="lang_es">B1</small></span>
+        </div>
+        <div class="terminal">
+          <div class="terminal__bar">
+            <span class="terminal__dot" style="background:#ff5f56"></span>
+            <span class="terminal__dot" style="background:#ffbd2e"></span>
+            <span class="terminal__dot" style="background:#27c93f"></span>
+            <span class="terminal__title">~/juan/architect.cs</span>
+          </div>
+          <pre class="terminal__body"><code><span class="kw">public sealed class</span> <span class="type">Architect</span> {
+  <span class="kw">public string</span> Name  => <span class="str">"Juan"</span>;
+  <span class="kw">public string</span> Now   => <span class="str">"American Cut"</span>;
+  <span class="kw">public string</span>[] Stack => [
+    <span class="str">"C#"</span>, <span class="str">"TypeScript"</span>, <span class="str">"React"</span>,
+    <span class="str">"Node"</span>, <span class="str">".NET"</span>, <span class="str">"AI"</span>
+  ];
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="hint" id="hint"><span class="hint__dot"></span><span data-i18n="hint">Clique num cluster neural ou use a navegação.</span></p>
+
+  <div class="explore-hud" id="explore-hud" aria-hidden="true">
+    <strong data-i18n="explore_title">Explorar</strong>
+    <span><span data-i18n="explore_score_label">Score</span>: <strong id="explore-score">0</strong></span>
+    <small data-i18n="explore_controls">WASD / setas · Espaço atira</small>
+  </div>
+  <button class="explore-exit" id="explore-exit" aria-hidden="true" data-i18n="explore_exit">Sair do Explorar</button>
+
+  <aside class="section-panel" id="panel" aria-hidden="true">
+    <button class="section-panel__close" id="panel-close" data-i18n="back">← Voltar ao mapa neural</button>
+    <div id="panel-body"></div>
+  </aside>
+
+  <script src="app.js?v=5"></script>
+</body>
+</html>
